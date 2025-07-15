@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_15_184148) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_15_192457) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "uuid-ossp"
 
   create_table "addresses", force: :cascade do |t|
     t.string "address"
@@ -22,5 +23,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_15_184148) do
     t.integer "outcoming_transactions", default: 0, null: false
     t.decimal "balance", precision: 20, scale: 6, default: "0.0", null: false
     t.index ["address"], name: "index_addresses_on_address", unique: true
+  end
+
+  create_table "transactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "from_address", null: false
+    t.string "to_address", null: false
+    t.decimal "amount", precision: 20, scale: 6, null: false
+    t.integer "nonce", null: false
+    t.text "signature", null: false
+    t.text "signed_data", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 end
