@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_15_175716) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_15_184148) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -18,6 +18,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_15_175716) do
     t.string "address"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "incoming_transactions", default: 0, null: false
+    t.integer "outcoming_transactions", default: 0, null: false
+    t.decimal "balance", precision: 20, scale: 6, default: "0.0", null: false
     t.index ["address"], name: "index_addresses_on_address", unique: true
   end
 end
