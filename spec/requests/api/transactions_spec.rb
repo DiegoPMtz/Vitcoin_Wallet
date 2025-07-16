@@ -9,7 +9,7 @@ RSpec.describe "Api::Transactions", type: :request do
       let(:amount) { 1 }
       let(:nonce) { 0 }
 
-      let(:signed_transaction) { "NjdjOTcwZGVlZjM0OTgwM2M2Y2I2NzFiZWJmYmNjNTRlOTA5MWExZDhhM2Q3YWFjMTQwMDcxMTk0NTFmZDIxZWQwZTQ3NTM3NTZjNzhlN2I3NjM3MzBkODhkNDAzYTRjM2EyNzU0ODI0NWFjODdjNjFhZThhZmFkMGY4NWJmNTg7YWRhc2RzYWRhc2Rhc2Rhc2RzYTsxOw==_jilq8RII1qJ7+iKO+DN44YbC0z6OFmXY3w1y9asAct2ytjqHuJqNI4kz3ktxHg33w9am8HsD4eGTlPe0GWAlLg==" }
+      let(:signed_transaction) { "NjdjOTcwZGVlZjM0OTgwM2M2Y2I2NzFiZWJmYmNjNTRlOTA5MWExZDhhM2Q3YWFjMTQwMDcxMTk0NTFmZDIxZWQwZTQ3NTM3NTZjNzhlN2I3NjM3MzBkODhkNDAzYTRjM2EyNzU0ODI0NWFjODdjNjFhZThhZmFkMGY4NWJmNTg7YWRhc2RzYWRhc2Rhc2Rhc2RzYTsxOzA=_8n+VpSi/rbmTqSjLzG2IIRTtVqWXQI5dcAKlKkryJsZWChGVzAxcTH5BURST8irvjOxKmFgfPQiUvf9GM6Mleg==" }
 
       before do
         Address.create!(address: address, incoming_transactions: 0, outcoming_transactions: 0, balance: 100)

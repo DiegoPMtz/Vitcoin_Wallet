@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_15_192457) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_16_151145) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -30,8 +30,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_15_192457) do
     t.string "to_address", null: false
     t.decimal "amount", precision: 20, scale: 6, null: false
     t.integer "nonce", null: false
-    t.text "signature", null: false
-    t.text "signed_data", null: false
+    t.binary "signature", null: false
+    t.binary "signed_data", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
