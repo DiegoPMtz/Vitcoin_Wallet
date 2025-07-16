@@ -9,5 +9,7 @@ Rails.application.routes.draw do
   # root "posts#index"
   namespace :api do
     resources :addresses, only: [ :show ], param: :address
+    post "transactions", to: "transactions#create"
+    get "transactions/:uuid", to: "transactions#show"
   end
 end
