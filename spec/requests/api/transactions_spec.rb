@@ -55,5 +55,52 @@ RSpec.describe "Api::Transactions", type: :request do
         expect(json_response["error"]).to eq("Insufficient balance.")
       end
     end
+
+    context "with invalid nonce" do
+      let(:private_key) { "sC7+xXAuO21sEnpRrI4rT4znCe/8rcAadmET5et/cIg=" }
+      let(:address) { "d49ad86b66d891a9d088f92b1b2f27d14ee54074df8d982e4b11cd4e9272ccc8" }
+      let(:destination_address) { "76b2bcae3867027daf4dc1c9cc9ff2bb9a4ae39107eebab4678f9ddaac40a218" }
+      let(:amount) { 100000000 }
+      let(:nonce) { 0 }
+
+      let(:signed_transaction) { "M2M3YWI0YjI1MjAzYTgxNzNlZTcyYjE1YTA4NTM2OTAwNzk4ZjhkZjNjOTQ2ZTJiZmEwYWNmYmRjN2NlMzVjNzhmYmY2ZmI2NTU2Mjg0MjExMzJmOGRiZmVhNWMxNzY2NzhiMDg5OTgwMzZmMDhkMDdlNGVlZjlkNDM2MWJlYjE7NzZiMmJjYWUzODY3MDI3ZGFmNGRjMWM5Y2M5ZmYyYmI5YTRhZTM5MTA3ZWViYWI0Njc4ZjlkZGFhYzQwYTIxODsxMDAwMDAwMDA7MA==_pNqvKDiYn+UlAKsU1qWVsg2ATAOOQYGqmLpfWeh5zQtkdNY018MdtL0E0lcypQa1FQLsTxlbbgfOK6P/kPQZ7Q==" }
+      Rails.logger.info "Test: POST - Nonce Inválido"
+
+      before do
+        Address.create!(
+          address: address,
+          incoming_transactions: 0,
+          outcoming_transactions: 0,
+          balance: amount + 10.0
+        )
+        Transaction.create!(
+          from_address: address,
+          to_address: destination_address,
+          amount: amount,
+          nonce: nonce,
+          signature: "dummy_signature",
+          signed_data: "dummy_data"
+        )
+      end
+
+      it "does not create the transaction and returns 400 Bad Request" do
+        invalid_nonce_value = nonce
+
+        message_parts = [
+          "d49ad86b66d891a9d088f92b1b2f27d14ee54074df8d982e4b11cd4e9272ccc8",
+          destination_address,
+          amount,
+          invalid_nonce_value
+        ]
+
+        expect {
+          post "/api/transactions", params: { signed_transaction: signed_transaction }
+        }.not_to change(Transaction, :count)
+
+        expect(response).to have_http_status(:bad_request)
+        expect(json_response).to include("error")
+        expect(json_response["error"]).to eq("Invalid nonce. Expected #{nonce + 1}, but got #{invalid_nonce_value}.")
+      end
+    end
   end
 end

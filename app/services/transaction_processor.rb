@@ -12,6 +12,7 @@ class TransactionProcessor
   def process
     return self unless decode_and_parse_transaction
     return self unless validate_balance
+    return self unless validate_nonce
 
     ActiveRecord::Base.transaction do
       @transaction_record = Transaction.create!(
@@ -125,6 +126,21 @@ class TransactionProcessor
 
     if current_balance < amount_to_send
       return add_error("Insufficient balance.")
+    end
+
+    true
+  end
+
+  def validate_nonce
+    last_transaction = Transaction.where(from_address: @transaction_data[:sender_address_vitcoin])
+                                  .order(nonce: :desc)
+                                  .limit(1)
+                                  .first
+
+    expected_nonce = last_transaction ? last_transaction.nonce + 1 : 0
+
+    if @transaction_data[:nonce] != expected_nonce
+      return add_error("Invalid nonce. Expected #{expected_nonce}, but got #{@transaction_data[:nonce]}.")
     end
 
     true
