@@ -10,5 +10,18 @@ class Api::TransactionsController < ApplicationController
   end
 
   def show
+    transaction = Transaction.find_by(id: params[:uuid])
+    if transaction
+      response = {
+        "uuid" => transaction.id,
+        "from" => transaction.from_address,
+        "to" => transaction.to_address,
+        "amount" => transaction.amount,
+        "nonce" => transaction.nonce
+      }
+      render json: response, status: :ok
+    else
+      render json: { error: "Transaction not found" }, status: :not_found
+    end
   end
 end

@@ -147,4 +147,21 @@ RSpec.describe "Api::Transactions", type: :request do
       end
     end
   end
+
+  describe "GET /api/transactions/:uuid" do
+    let(:transaction) { FactoryBot.create(:transaction) }
+
+    it "returns the transaction details" do
+      get "/api/transactions/#{transaction.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(json_response).to include(
+        "uuid" => transaction.id,
+        "from" => "d49ad86b66d891a9d088f92b1b2f27d14ee54074df8d982e4b11cd4e9272ccc8",
+        "to" => "76b2bcae3867027daf4dc1c9cc9ff2bb9a4ae39107eebab4678f9ddaac40a218",
+        "amount" => transaction.amount.to_s,
+        "nonce" => transaction.nonce
+      )
+    end
+  end
 end
