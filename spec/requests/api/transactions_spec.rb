@@ -6,15 +6,15 @@ RSpec.describe "Api::Transactions", type: :request do
       let(:private_key) { "sC7+xXAuO21sEnpRrI4rT4znCe/8rcAadmET5et/cIg=" }
       let(:address) { "d49ad86b66d891a9d088f92b1b2f27d14ee54074df8d982e4b11cd4e9272ccc8" }
       let(:destination_address) { "76b2bcae3867027daf4dc1c9cc9ff2bb9a4ae39107eebab4678f9ddaac40a218" }
-      let(:amount) { 100000000 }
+      let(:amount) { 100_000_000 }
       let(:nonce) { 0 }
 
       let(:signed_transaction) { "M2M3YWI0YjI1MjAzYTgxNzNlZTcyYjE1YTA4NTM2OTAwNzk4ZjhkZjNjOTQ2ZTJiZmEwYWNmYmRjN2NlMzVjNzhmYmY2ZmI2NTU2Mjg0MjExMzJmOGRiZmVhNWMxNzY2NzhiMDg5OTgwMzZmMDhkMDdlNGVlZjlkNDM2MWJlYjE7NzZiMmJjYWUzODY3MDI3ZGFmNGRjMWM5Y2M5ZmYyYmI5YTRhZTM5MTA3ZWViYWI0Njc4ZjlkZGFhYzQwYTIxODsxMDAwMDAwMDA7MA==_pNqvKDiYn+UlAKsU1qWVsg2ATAOOQYGqmLpfWeh5zQtkdNY018MdtL0E0lcypQa1FQLsTxlbbgfOK6P/kPQZ7Q==" }
       before do
-        Address.create!(address: address, incoming_transactions: 0, outcoming_transactions: 0, balance: 100000000000)
+        Address.create!(address: address, incoming_transactions: 0, outcoming_transactions: 0, balance: 100_000_000_000)
       end
 
-      it "creates a transaction" do
+      it "creates a transaction and updates balances and transaction counts" do
         expect {
           post "/api/transactions", params: { signed_transaction: signed_transaction }
         }.to change(Transaction, :count).by(1)
@@ -22,6 +22,20 @@ RSpec.describe "Api::Transactions", type: :request do
         expect(response).to have_http_status(:created)
         expect(json_response).to include("uuid")
         expect(json_response["uuid"]).to be_a(String)
+
+        sender_address_record = Address.find_by(address: address)
+        recipient_address_record = Address.find_by(address: destination_address)
+
+        expected_sender_balance = 100_000_000_000 - (amount.to_d / 1_000_000)
+        expected_recipient_balance = (amount.to_d / 1_000_000)
+
+        expect(sender_address_record.balance.to_f).to eq(expected_sender_balance.to_f)
+        expect(sender_address_record.outcoming_transactions).to eq(1)
+        expect(sender_address_record.incoming_transactions).to eq(0)
+
+        expect(recipient_address_record.balance.to_f).to eq(expected_recipient_balance.to_f)
+        expect(recipient_address_record.incoming_transactions).to eq(1)
+        expect(recipient_address_record.outcoming_transactions).to eq(0)
       end
     end
 
