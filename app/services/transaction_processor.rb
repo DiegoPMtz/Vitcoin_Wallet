@@ -11,6 +11,7 @@ class TransactionProcessor
 
   def process
     return self unless decode_and_parse_transaction
+    return self unless validate_balance
 
     ActiveRecord::Base.transaction do
       @transaction_record = Transaction.create!(
@@ -110,5 +111,22 @@ class TransactionProcessor
   def add_error(message)
     @error = { message: message }
     false
+  end
+
+  def validate_balance
+    sender_address_record = Address.find_by(address: @transaction_data[:sender_address_vitcoin])
+
+    unless sender_address_record
+      return add_error("Sender address does not exist or has no balance record.")
+    end
+
+    current_balance = sender_address_record.balance
+    amount_to_send = @transaction_data[:amount]
+
+    if current_balance < amount_to_send
+      return add_error("Insufficient balance.")
+    end
+
+    true
   end
 end
