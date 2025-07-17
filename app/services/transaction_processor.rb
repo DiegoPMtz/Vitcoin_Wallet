@@ -13,6 +13,7 @@ class TransactionProcessor
     return self unless decode_and_parse_transaction
     return self unless validate_balance
     return self unless validate_nonce
+    return self unless validate_destination_address_format
 
     ActiveRecord::Base.transaction do
       @transaction_record = Transaction.create!(
@@ -141,6 +142,14 @@ class TransactionProcessor
 
     if @transaction_data[:nonce] != expected_nonce
       return add_error("Invalid nonce. Expected #{expected_nonce}, but got #{@transaction_data[:nonce]}.")
+    end
+
+    true
+  end
+
+  def validate_destination_address_format
+    unless Address.valid_format?(@transaction_data[:recipient_address_vitcoin])
+      return add_error("Invalid destination address format.")
     end
 
     true
