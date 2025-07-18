@@ -2,7 +2,6 @@ require "base64"
 require "bigdecimal"
 
 class TransactionProcessor
-  MASTER_WALLET = "486266f9c68f68f1b260322a7ca030ecd346a501987ea5135bdf1bbb5e86eac9"
   def initialize(signed_transaction_b64:)
     @signed_transaction_b64 = signed_transaction_b64
     @transaction_data = nil
@@ -117,7 +116,8 @@ class TransactionProcessor
   end
 
   def validate_balance
-    if @transaction_data[:sender_address_vitcoin] == MASTER_WALLET
+    master_address = Rails.application.config.vitcoin[:master_wallet_address]
+    if @transaction_data[:sender_address_vitcoin] == master_address
       Rails.logger.info "Master wallet detected. Bypassing balance validation."
       return true
     end
@@ -138,7 +138,8 @@ class TransactionProcessor
   end
 
   def validate_nonce
-    if @transaction_data[:sender_address_vitcoin] == MASTER_WALLET
+    master_address = Rails.application.config.vitcoin[:master_wallet_address]
+    if @transaction_data[:sender_address_vitcoin] == master_address
       Rails.logger.info "Master wallet detected. Bypassing nonce validation."
       return true
     end
@@ -157,7 +158,8 @@ class TransactionProcessor
   end
 
   def validate_destination_address_format
-    if @transaction_data[:sender_address_vitcoin] == MASTER_WALLET
+    master_address = Rails.application.config.vitcoin[:master_wallet_address]
+    if @transaction_data[:sender_address_vitcoin] == master_address
       Rails.logger.info "Master wallet detected. Bypassing format validation."
       return true
     end
